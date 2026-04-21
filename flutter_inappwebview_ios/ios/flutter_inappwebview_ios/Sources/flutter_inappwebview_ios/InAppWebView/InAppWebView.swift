@@ -1595,7 +1595,8 @@ public class InAppWebView: WKWebView, UIScrollViewDelegate, WKUIDelegate,
         //   Use the non-contentWorld version of evaluateJavaScript for windowId WebViews.
         //   This uses WKContentWorld.page internally, which is always valid.
         //
-        if #unavailable(iOS 18.0), windowId != nil {
+        // iOS 18.4에서도 동일 crash 발생 → windowId 있으면 항상 workaround 적용
+        if windowId != nil {
             super.evaluateJavaScript(javaScript) { result, error in
                 if let error = error {
                     completionHandler?(.failure(error))
@@ -1627,7 +1628,8 @@ public class InAppWebView: WKWebView, UIScrollViewDelegate, WKUIDelegate,
         // Same root cause: contentWorld parameter crashes on windowId WebViews (iOS 14~17)
         // due to uninitialized WKContentWorld state in popup windows.
         // Workaround: Use WKContentWorld.page which is always valid.
-        if #unavailable(iOS 18.0), windowId != nil {
+        // iOS 18.4에서도 동일 crash 발생 → windowId 있으면 항상 workaround 적용
+        if windowId != nil {
             super.callAsyncJavaScript(functionBody, arguments: arguments, in: frame, in: WKContentWorld.page, completionHandler: completionHandler)
             return
         }
